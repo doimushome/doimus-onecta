@@ -1,0 +1,29 @@
+{
+  "name": "doimus-onecta",
+  "version": "0.1.0",
+  "description": "Daikin Onecta cloud plugin for Doimus — air conditioners that have no local API",
+  "license": "Apache-2.0",
+  "author": "Matteo Crippa",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test/onecta.test.js"
+  },
+  "doimus": {
+    "type": "native",
+    "host": "shared",
+    "actions": [
+      {
+        "name": "onecta.login",
+        "label": "Sign in with Daikin",
+        "scope": "plugin"
+      }
+    ]
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-onecta.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-onecta/issues",
+  "homepage": "https://github.com/doimushome/doimus-onecta#readme"
+}

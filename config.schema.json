@@ -1,0 +1,55 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "signIn": {
+        "type": "web_login",
+        "title": "Sign in with Daikin",
+        "description": "Sign in to your Daikin Onecta account. Your password is used only to sign in and then forgotten — it is never saved on this hub. The session token is kept instead and refreshed automatically.",
+        "buttonLabel": "Sign in with Daikin",
+        "doneLabel": "Signed in",
+        "action": "onecta.login",
+        "statusAction": "onecta.status",
+        "submitLabel": "Sign in",
+        "fields": [
+          { "name": "email", "label": "E-mail", "type": "text", "placeholder": "you@example.com", "autocomplete": "username" },
+          { "name": "password", "label": "Password", "type": "password", "autocomplete": "current-password" }
+        ]
+      },
+      "pollInterval": {
+        "title": "Poll Interval (seconds)",
+        "type": "integer",
+        "default": 60,
+        "minimum": 30,
+        "maximum": 3600,
+        "advanced": true,
+        "description": "How often to read the cloud state. Daikin rate-limits its API, so values below a minute are not accepted."
+      },
+      "houseMode": {
+        "title": "House filtering",
+        "type": "string",
+        "enum": ["all", "only"],
+        "default": "all",
+        "description": "Choose 'only' to register air conditioners from the Onecta houses selected below. Devices in other houses are skipped."
+      },
+      "siteWhitelist": {
+        "title": "Houses to include",
+        "type": "array",
+        "items": { "type": "string" },
+        "default": [],
+        "description": "Onecta house names or IDs to include when house filtering is set to 'only'. Leave empty to include all houses."
+      },
+      "excludedDevices": {
+        "title": "Excluded devices",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [],
+        "advanced": true,
+        "description": "Device, gateway or management-point IDs to ignore. Excluded air conditioners are not registered, polled or shown in the app."
+      }
+    },
+    "required": []
+  }
+}
