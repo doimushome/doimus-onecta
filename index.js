@@ -62,9 +62,13 @@ function scheduleRestart() {
 // deviceId -> { gatewayId, embeddedId }
 const known = new Map();
 
+// The hub's config, or an empty object when the hub is not attached yet.
+function apiConfig() {
+  return (savedApi && savedApi.getConfig && savedApi.getConfig()) || {};
+}
+
 function excludedSet() {
-  const cfg = savedApi && savedApi.getConfig ? savedApi.getConfig() || {} : {};
-  const raw = cfg.excludedDevices;
+  const raw = apiConfig().excludedDevices;
   const list = Array.isArray(raw) ? raw : [];
   return new Set(list.map((v) => String(v).trim()).filter(Boolean));
 }
@@ -78,7 +82,7 @@ function isExcluded(excluded, gatewayId, embeddedId, deviceId) {
 }
 
 function houseConfig() {
-  const cfg = savedApi && savedApi.getConfig ? savedApi.getConfig() || {} : {};
+  const cfg = apiConfig();
   const list = Array.isArray(cfg.siteWhitelist) ? cfg.siteWhitelist : [];
   return {
     mode: cfg.houseMode === "only" ? "only" : "all",
@@ -159,7 +163,7 @@ function descriptorFor(setpoint) {
 }
 
 function credentials() {
-  const cfg = savedApi.getConfig() || {};
+  const cfg = apiConfig();
   return { email: cfg.email, password: cfg.password };
 }
 
@@ -248,28 +252,19 @@ function setpointFor(temperatureControl, operationMode) {
   return forMode.setpoints.roomTemperature || forMode.setpoints[Object.keys(forMode.setpoints)[0]] || null;
 }
 
+// Hub climate codes for the heating direction: heating_mode carries 1 heat,
+// 2 cool and 3 auto, while heating_state knows only heat and cool.
+const HEATING_MODE = new Map([["heating", 1], ["cooling", 2], ["auto", 3]]);
+const HEATING_STATE = new Map([["heating", 1], ["cooling", 2]]);
+
 function stateFromPoint(point, setpoint = setpointFor(valueOf(point.temperatureControl), valueOf(point.operationMode))) {
   const isOn = valueOf(point.onOffMode) === "on";
   const operationMode = valueOf(point.operationMode);
   const sensory = valueOf(point.sensoryData) || {};
   const roomTemp = valueOf(sensory.roomTemperature);
 
-  const heating_mode = !isOn
-    ? 0
-    : operationMode === "heating"
-      ? 1
-      : operationMode === "cooling"
-        ? 2
-        : operationMode === "auto"
-          ? 3
-          : 0;
-  const heating_state = !isOn
-    ? 0
-    : operationMode === "heating"
-      ? 1
-      : operationMode === "cooling"
-        ? 2
-        : 0;
+  const heating_mode = isOn ? HEATING_MODE.get(operationMode) || 0 : 0;
+  const heating_state = isOn ? HEATING_STATE.get(operationMode) || 0 : 0;
 
   return {
     on: isOn,
